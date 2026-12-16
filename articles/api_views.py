@@ -1,3 +1,10 @@
+"""REST API views for the news site.
+
+It lists, creates, reads, updates, deletes and approves articles, lists
+newsletters and logs approvals. Clients authenticate with a token from
+/api/token/.
+"""
+
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view, permission_classes
@@ -41,7 +48,16 @@ def article_list(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def subscribed_articles(request):
-    """Approved articles from subscribed journalists or publishers."""
+    """Return approved articles from the reader's subscriptions.
+
+    :param request: The API request, sent with the reader's token.
+    :type request: rest_framework.request.Request
+    :returns: A JSON list of approved articles written by journalists the
+        reader follows, or published by publishers they follow. Each article
+        appears once.
+    :rtype: rest_framework.response.Response
+    """
+
     user = request.user
     articles = (
         Article.objects.filter(approved=True)
