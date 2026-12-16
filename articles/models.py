@@ -1,9 +1,16 @@
+"""Database models for the news site: User, Publisher, Article, Newsletter."""
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 
 class User(AbstractUser):
-    """A user with a role, plus a reader's subscriptions."""
+    """A user with a role, plus a reader's subscriptions.
+
+    The user can be either a reader, journalist or editor. But only readers
+    can be subscribed to publishers or to journalists. Their role decides
+    which permission group they join.
+    """
 
     ROLE_CHOICES = [
         ("reader", "Reader"),
@@ -24,7 +31,13 @@ class User(AbstractUser):
 
 
 class Publisher(models.Model):
-    """A publication with editors and journalists."""
+    """A publication with editors and journalists.
+
+    A user can belong to many different publishers, and a publisher can
+    have several editors and journalists. Readers can subscribe to a
+    publisher. Articles can be linked to a publisher, or have none if
+    they're independent.
+    """
 
     name = models.CharField(max_length=100)
     editors = models.ManyToManyField(
@@ -39,7 +52,11 @@ class Publisher(models.Model):
 
 
 class Article(models.Model):
-    """A news article, written by a journalist, optionally for a publisher."""
+    """A news article, written by a journalist, optionally for a publisher.
+
+    New articles start unapproved. An editor must approve them before they
+    appear publicly. ``publisher`` is empty for independent articles.
+    """
 
     title = models.CharField(max_length=200)
     content = models.TextField()
@@ -63,7 +80,11 @@ class Article(models.Model):
 
 
 class Newsletter(models.Model):
-    """A curated collection of articles."""
+    """A curated collection of articles.
+
+    An article can appear in several newsletters. Journalists and editors
+    create them.
+    """
 
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
