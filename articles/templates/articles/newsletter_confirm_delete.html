@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}The London News - Delete newsletter{% endblock %}
+{% block content %}
+<h2>Delete "{{ newsletter.title }}"?</h2>
+<p>This cannot be undone</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Yes, delete it</button>
+</form>
+<a href="{% url 'newsletter_detail' pk=newsletter.pk %}">Cancel</a>
+{% endblock %}

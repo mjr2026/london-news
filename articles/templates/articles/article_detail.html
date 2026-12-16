@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block content %}
+<h2>{{ article.title }}</h2>
+<p>By {{ article.author.username }}
+    {% if article.publisher %} for {{ article.publisher.name }}{% endif %}
+    - {{ article.created_at|date:"j M Y"}}</p>
+{% if not article.approved %}<p><strong>Waiting for approval</strong></p>{% endif %}
+<div>{{ article.content|linebreaks }}</div>
+{% if can_manage %}
+<a href="{% url 'article_update' pk=article.pk %}">Edit</a>
+<a href="{% url 'article_delete' pk=article.pk %}">Delete</a>
+{% endif %}
+<a href="{% url 'home' %}">Back to articles</a>
+{% endblock %}

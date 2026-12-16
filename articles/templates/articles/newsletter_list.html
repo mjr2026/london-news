@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Latest newsletters</h2>
+{% for newsletter in newsletters %}
+<h3><a href="{% url 'newsletter_detail' pk=newsletter.pk %}">{{ newsletter.title }}</a></h3>
+<p>By {{ newsletter.author.username }} - {{ newsletter.created_at|date:"j M Y" }}</p>
+{% empty %}
+<p>No newsletters yet.</p>
+{% endfor %}
+{% endblock %}

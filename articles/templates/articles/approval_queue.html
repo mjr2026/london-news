@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Waiting for approval</h2>
+{% for article in articles %}
+<div>
+    <h3><a href="{% url 'article_detail' pk=article.pk %}">{{ article.title }}</a></h3>
+    <p>By {{ article.author.username }}</p>
+    <form method="post" action="{% url 'article_approve' pk=article.pk %}">
+        {% csrf_token %}
+        <button type="submit">Approve</button>
+    </form>
+</div>
+{% empty %}
+<p>Nothing waiting for approval.</p>
+{% endfor %}
+{% endblock %}

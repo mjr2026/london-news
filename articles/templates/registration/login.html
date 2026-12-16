@@ -1,0 +1,20 @@
+<!-- articles/templates/articles/login.html -->
+{% extends 'base.html' %}
+{% block title %}
+The London News -
+Log in
+{% endblock %}
+{% block content %}
+<h2>
+    Log in
+</h2>
+<form method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">
+        Log in
+    </button>
+</form>
+<a href="{% url 'password_reset' %}">Forgotten password? Reset it</a>
+<a href="{% url 'register' %}">Haven't registered? Register here</a>
+{% endblock %}

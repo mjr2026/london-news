@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ newsletter.title }}</h2>
+<p>By {{ newsletter.author.username }} - {{ newsletter.created_at|date:"j M Y"}}</p>
+<p>{{ newsletter.description }}</p>
+
+<h3>Articles</h3>
+{% for article in newsletter.articles.all %}
+<p><a href="{% url 'article_detail' pk=article.pk %}">{{ article.title}}</a></p>
+{% empty %}
+<p>No articles in this newsletter.</p>
+{% endfor %}
+
+{% if can_manage %}
+<a href="{% url 'newsletter_update' pk=newsletter.pk %}">Edit</a>
+<a href="{% url 'newsletter_delete' pk=newsletter.pk %}">Delete</a>
+{% endif %}
+<a href="{% url 'newsletter_list' %}">Back to newsletters</a>
+{% endblock %}

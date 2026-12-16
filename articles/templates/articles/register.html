@@ -1,0 +1,19 @@
+<!-- articles/templates/articles/register.html -->
+{% extends 'base.html' %}
+{% block title %}
+The London News -
+Register
+{% endblock %}
+{% block content %}
+<h2>
+    Register
+</h2>
+<form method="post" action="{% url 'register' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">
+        Submit Details
+    </button>
+</form>
+<a href="{% url 'login' %}">Already have an account? Log in</a>
+{% endblock %}

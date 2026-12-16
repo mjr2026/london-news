@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Latest articles</h2>
+{% for article in articles %}
+<h3><a href="{% url 'article_detail' pk=article.pk %}">{{ article.title }}</a></h3>
+<p>By {{ article.author.username }} - {{ article.created_at|date:"j M Y" }}</p>
+{% empty %}
+<p>No articles yet.</p>
+{% endfor %}
+{% endblock %}

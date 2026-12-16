@@ -1,0 +1,61 @@
+<!-- articles/templates/base.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,
+initial-scale=1.0" />
+    <title>
+        {% block title %}
+        The London News
+        {% endblock title %}
+    </title>
+</head>
+
+<body>
+    <header>
+        <h1>
+            {% block header %}
+            The London News
+            {% endblock header %}
+        </h1>
+        <nav>
+            {% if user.is_authenticated %}
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'newsletter_list' %}">Newsletters</a>
+            {% if perms.articles.add_article %}
+            <a href="{% url 'article_create' %}">Write article</a>
+            <a href="{% url 'my_articles' %}">My articles</a>
+            {% endif %}
+            {% if user.role == "editor" %}
+            <a href="{% url 'approval_queue' %}">Approve article</a>
+            {% endif %}
+            {% if perms.articles.add_newsletter %}
+            <a href="{% url 'newsletter_create' %}">New newsletter</a>
+            {% endif %}
+            {% if user.role == "reader" %}
+            <a href="{% url 'subscribe' %}">Subscriptions</a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">Log out</button>
+            </form>
+            {% else %}
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'newsletter_list' %}">Newsletters</a>
+            <a href="{% url 'register' %}">Register</a>
+            <a href="{% url 'login' %}">Log in</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% block content %}
+        {% endblock content %}
+    </main>
+    <footer>
+    </footer>
+</body>
+
+</html>

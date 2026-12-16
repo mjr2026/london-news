@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My articles</h2>
+{% for article in articles %}
+<p>
+    <a href="{% url 'article_detail' pk=article.pk %}">{{ article.title }}</a>
+        - {% if article.approved %}Approved{% else %}Waiting{% endif %}
+</p>
+{% empty %}
+<p>You haven't written any articles yet.</p>
+{% endfor %}
+{% endblock %}
