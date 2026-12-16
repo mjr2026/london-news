@@ -86,7 +86,7 @@ DATABASES = {
         "NAME": "news_db",
         "USER": "newuser",
         "PASSWORD": os.environ.get("DB_PASSWORD"),
-        "HOST": "localhost",
+        "HOST": os.environ.get("DB_HOST", "localhost"),
     }
 }
 
