@@ -1,3 +1,8 @@
+"""Web views for the news site.
+
+Covers articles, newsletters, subscriptions, approval and registration.
+"""
+
 from django.contrib.auth.models import Group
 from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import render, redirect, get_object_or_404
@@ -11,14 +16,33 @@ from .models import Article, Publisher, User, Newsletter
 
 
 def can_manage(user, item):
-    """Editors can manage anything; journalists only their own."""
+    """Check whether a user may edit or delete an article or newsletter.
+
+    Editors can manage anything; journalists only their own items.
+
+    :param user: The logged-in user trying to edit or delete an item.
+    :type user: User
+    :param item: The article or newsletter being managed. Named "item" because
+        it can be either.
+    :type item: Article or Newsletter
+    :returns: True if the user is an editor, or journalist trying to edit or
+        delete their own article or newsletter; otherwise False.
+    :rtype: bool
+    """
     if user.role == "editor":
         return True
     return user.role == "journalist" and item.author == user
 
 
 def get_subscriber_emails(article):
-    """Emails subscribed to the article's journalist or publisher."""
+    """Collect emails subscribed to the article's journalist or publisher.
+
+    :param article: The approved article to be sent to the subscriber list.
+    :type article: Article
+    :returns: A list of emails of readers following the article's journalist or
+        its publisher. Empty if no one has subscribed.
+    :rtype: list
+    """
     emails = set(article.author.followers.values_list("email", flat=True))
     if article.publisher:
         emails.update(
@@ -58,7 +82,15 @@ def article_approve(request, pk):
 
 
 def email_subscribers(article):
-    """Email an approved article to its subscribers. Returns True if sent."""
+    """Email an approved article to its subscribers. Returns True if sent.
+
+    :param article: The approved article to be sent.
+    :type article: Article
+    :returns: True if the email was sent; False if there are no recipients
+        or sending failed. Errors are caught, so approval still succeeds if
+        email fails.
+    :rtype: bool
+    """
     recipients = get_subscriber_emails(article)
     if not recipients:
         return False
