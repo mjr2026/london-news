@@ -8,7 +8,7 @@ A Django news app: journalists write articles, editors approve them, and readers
 - Editors: approve articles, edit and delete any article or newsletter, create newsletters
 - On approval: subscribers are emailed and the article is logged at `/api/approved/`.
 
-## Setup
+## Running with a virtual environment
 
 1. Clone the repo and create a virtual environment:
 ```
@@ -55,6 +55,24 @@ python3 manage.py createsuperuser
 python3 manage.py runserver
 ```
 
+## Running with Docker
+1. Install Docker Desktop and start it.
+2. Create a `.env` file next to `manage.py` (see above). Docker reads `SECRET_KEY` and `DB_PASSWORD` from it.
+3. Build and start the app and its database:
+```
+docker compose up --build
+```
+4. Open http://localhost:8000 in a browser.
+5. To create an admin account (in a second terminal):
+```
+docker compose exec web python manage.py createsuperuser
+```
+6. To stop: `docker compose down`
+
+Docker runs its own MariaDB, so you don't need MariaDB installed for this option.
+
+## Documentation
+Open `docs/_build/html/index.html` in a browser. To rebuild it: `cd docs` then `make html`.
 
 ## API
 All endpoints need a token. Get one with:
