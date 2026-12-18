@@ -1,3 +1,5 @@
+"""Forms for registration, articles, newsletters and subscriptions."""
+
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
@@ -31,6 +33,7 @@ class NewsletterForm(forms.ModelForm):
         widgets = {"articles": forms.CheckboxSelectMultiple}
 
     def __init__(self, *args, **kwargs):
+        """Only offer approved articles to choose for the newsletter."""
         super().__init__(*args, **kwargs)
         self.fields["articles"].queryset = Article.objects.filter(
             approved=True

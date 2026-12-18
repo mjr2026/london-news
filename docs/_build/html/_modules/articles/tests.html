@@ -69,7 +69,9 @@
            <div itemprop="articleBody">
              
   <h1>Source code for articles.tests</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">unittest.mock</span><span class="w"> </span><span class="kn">import</span> <span class="n">patch</span>
+<span></span><span class="sd">"""API tests: roles, subscriptions, approval, deletion and newsletters."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">unittest.mock</span><span class="w"> </span><span class="kn">import</span> <span class="n">patch</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">django.contrib.auth.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Group</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rest_framework.test</span><span class="w"> </span><span class="kn">import</span> <span class="n">APITestCase</span>
@@ -99,6 +101,7 @@
 <div class="viewcode-block" id="NewsAPITestCase.setUp">
 <a class="viewcode-back" href="../../articles.html#articles.tests.NewsAPITestCase.setUp">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">setUp</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create one user per role, a subscription and three articles."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">reader</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">make_user</span><span class="p">(</span><span class="s2">"reader"</span><span class="p">,</span> <span class="s2">"reader"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">journalist</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">make_user</span><span class="p">(</span><span class="s2">"journo"</span><span class="p">,</span> <span class="s2">"journalist"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">other_journalist</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">make_user</span><span class="p">(</span><span class="s2">"journo2"</span><span class="p">,</span> <span class="s2">"journalist"</span><span class="p">)</span>
@@ -248,6 +251,30 @@
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">assertIn</span><span class="p">(</span><span class="s2">"token"</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">data</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NewsAPITestCase.test_journalist_can_update_own">
+<a class="viewcode-back" href="../../articles.html#articles.tests.NewsAPITestCase.test_journalist_can_update_own">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_journalist_can_update_own</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""A journalist can PUT changes to their own article."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">force_authenticate</span><span class="p">(</span><span class="n">user</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">journalist</span><span class="p">)</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">put</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"/api/articles/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">draft</span><span class="o">.</span><span class="n">pk</span><span class="si">}</span><span class="s2">/"</span><span class="p">,</span>
+            <span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Updated"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"New body"</span><span class="p">},</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">draft</span><span class="o">.</span><span class="n">refresh_from_db</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">draft</span><span class="o">.</span><span class="n">title</span><span class="p">,</span> <span class="s2">"Updated"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="NewsAPITestCase.test_token_login_wrong_password">
+<a class="viewcode-back" href="../../articles.html#articles.tests.NewsAPITestCase.test_token_login_wrong_password">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_token_login_wrong_password</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Wrong credentials do not get a token."""</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+            <span class="s2">"/api/token/"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"username"</span><span class="p">:</span> <span class="s2">"reader"</span><span class="p">,</span> <span class="s2">"password"</span><span class="p">:</span> <span class="s2">"wrong"</span><span class="p">}</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span></div>
 </div>
 
 </pre></div>

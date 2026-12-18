@@ -1,3 +1,5 @@
+"""URL patterns for the web pages and the REST API."""
+
 from django.urls import path
 from rest_framework.authtoken.views import obtain_auth_token
 from . import api_views

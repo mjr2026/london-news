@@ -1,3 +1,5 @@
+"""Register the news models with the Django admin site."""
+
 from django.contrib import admin
 from .models import User, Publisher, Article, Newsletter
 

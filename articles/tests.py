@@ -1,3 +1,5 @@
+"""API tests: roles, subscriptions, approval, deletion and newsletters."""
+
 from unittest.mock import patch
 
 from django.contrib.auth.models import Group
@@ -21,6 +23,7 @@ class NewsAPITestCase(APITestCase):
         return user
 
     def setUp(self):
+        """Create one user per role, a subscription and three articles."""
         self.reader = self.make_user("reader", "reader")
         self.journalist = self.make_user("journo", "journalist")
         self.other_journalist = self.make_user("journo2", "journalist")
@@ -137,3 +140,21 @@ class NewsAPITestCase(APITestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn("token", response.data)
+
+    def test_journalist_can_update_own(self):
+        """A journalist can PUT changes to their own article."""
+        self.client.force_authenticate(user=self.journalist)
+        response = self.client.put(
+            f"/api/articles/{self.draft.pk}/",
+            {"title": "Updated", "content": "New body"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.draft.refresh_from_db()
+        self.assertEqual(self.draft.title, "Updated")
+
+    def test_token_login_wrong_password(self):
+        """Wrong credentials do not get a token."""
+        response = self.client.post(
+            "/api/token/", {"username": "reader", "password": "wrong"}
+        )
+        self.assertEqual(response.status_code, 400)
